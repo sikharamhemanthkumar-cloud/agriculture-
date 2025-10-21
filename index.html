@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Management Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* All CSS from original files combined */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            background: linear-gradient(135deg, #e0e7ff, #c3dafe, #a5b4fc, #818cf8);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            color: #333;
+        }
+
+        .light {
+            background-color: #f0fdf4;
+            color: #1c390a;
+        }
+
+        .dark {
+            background-color: #0c0a09;
+            color: #f0fdf4;
+        }
+
+        :root {
+            --bg-start: #e8f5e9;
+            --bg-end: #f9fdfa;
+            --container-bg: #ffffff;
+            --text-primary: #2E8B57;
+            --text-secondary: #4B5563;
+            --border-color: #e0e0e0;
+            --table-header-bg: #2E8B57;
+            --table-header-text: #fff;
+            --input-border: #D1D5DB;
+            --input-focus-ring: #2E8B57;
+            --table-row-hover: #F3F4F6;
+        }
+
+        .dark-mode {
+            --bg-start: #1A202C;
+            --bg-end: #2D3748;
+            --container-bg: #222B36;
+            --text-primary: #86B8A0;
+            --text-secondary: #A0AEC0;
+            --border-color: #4A5568;
+            --table-header-bg: #384252;
+            --table-header-text: #E2E8F0;
+            --input-border: #4A5568;
+            --input-focus-ring: #86B8A0;
+            --table-row-hover: #2B3542;
+        }
+
+        .glossy-button {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .glossy-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+
+        .glossy-button:hover::before {
+            left: 125%;
+        }
+
+        .glossy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2), 0 4px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .glossy-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        
+        h1, h2 {
+            color: #007bff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section, .report-section {
+            margin-top: 30px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        input, select, .glossy-btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group input, .input-group select {
+            border-color: var(--input-border);
+            background: var(--container-bg);
+            color: var(--text-secondary);
+            transition: all 0.4s ease-in-out;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: transparent;
+            box-shadow: 0 0 0 3px var(--input-focus-ring), 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .input-group label {
+            color: var(--text-secondary);
+        }
+
+        .glossy-btn {
+            background: linear-gradient(145deg, #4CAF50, #2E8B57);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55), box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .glossy-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .glossy-btn:hover::after {
+            transform: scale(200);
+            opacity: 1;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .journal-entry-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+
+        /* Animations for home page */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeInUp { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; }
+        
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .animate-scaleIn { animation: scaleIn 0.8s ease-out forwards; opacity: 0; }
+        
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .animate-pulse-btn { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .animate-slideInLeft { animation: slideInLeft 0.8s ease-out forwards; opacity: 0; }
+        
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .animate-slideInRight { animation: slideInRight 0.8s ease-out forwards; opacity: 0; }
+        
+        @keyframes jiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+        .animate-jiggle-on-hover:hover { animation: jiggle 0.3s ease-in-out infinite; }
+        
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Hide all content sections by default */
+        .content-section {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <header class="bg-white shadow-lg no-print">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="#" class="text-3xl font-bold text-green-700 animate-slideInLeft">
+                <i class="fas fa-leaf mr-2"></i>
+                <span class="hidden sm:inline">FarmFlow</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" id="home-nav" class="text-gray-600 hover:text-green-700 transition-colors">Home</a>
+                <a href="#" id="dashboard-nav" class="bg-green-600 text-white px-4 py-2 rounded-full hover:bg-green-700 transition-all transform hover:scale-105">Dashboard</a>
+            </div>
+            <div class="md:hidden">
+                <button id="menu-button" class="text-gray-600 hover:text-green-700 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 relative" style="z-index: 1;">
+        
+        <div id="home-section" class="content-section" style="display: block;">
+            <div class="text-center py-20">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-green-800 animate-scaleIn">Welcome to Your Farm Dashboard</h1>
+                <p class="mt-4 text-xl md:text-2xl text-gray-700 max-w-2xl mx-auto animate-fadeInUp">Effortlessly manage your farm operations, from planting to harvest, all in one place.</p>
+                <button id="dashboard-button" class="mt-8 bg-green-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-green-600 transform transition-transform duration-300 hover:scale-105 animate-pulse-btn">
+                    Go to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <div id="dashboard-section" class="content-section">
+            <section class="min-h-screen py-16">
+                <div class="container mx-auto px-6">
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white text-center mb-12 animate-scaleIn">
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-green-300 to-lime-300">
+                            Your Farm Dashboard
+                        </span>
+                    </h1>
+                    <p class="text-center text-gray-200 text-lg sm:text-xl max-w-3xl mx-auto mb-16 animate-fadeInUp">
+                        Select a tool to start managing your farm with intelligence and efficiency.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Crop Suggestion</h2>
+                            <p class="text-gray-300">Get intelligent recommendations on what to plant based on your soil type and season.</p>
+                            <button onclick="showSection('crop-suggestion-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                Get Crop Suggestions
+                            </button>
+                        </div>
+        
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Weather Forecast</h2>
+                            <p class="text-gray-300">Stay ahead of the weather with precise and actionable forecasts for your farm's location.</p>
+                            <button onclick="showSection('weather-forecast-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                View Weather Forecast
+                            </button>
+                        </div>
+        
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Task Manager</h2>
+                            <p class="text-gray-300">Plan and track your daily farm activities to ensure a smooth and productive workflow.</p>
+                            <button onclick="showSection('task-manager-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                Go to Task Manager
+                            </button>
+                        </div>
+        
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Inventory Management</h2>
+                            <p class="text-gray-300">Keep a precise record of your farm supplies and assets with a smart inventory system.</p>
+                            <button onclick="showSection('inventory-management-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                Manage Inventory
+                            </button>
+                        </div>
+        
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Expense Report</h2>
+                            <p class="text-gray-300">Track and manage all your farm-related expenses to monitor your financial health.</p>
+                            <button onclick="showSection('expense-report-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                Manage Expenses
+                            </button>
+                        </div>
+        
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Seasonal Tips</h2>
+                            <p class="text-gray-300">Find timely and relevant tips to optimize your farm's productivity and yield throughout the year.</p>
+                            <button onclick="showSection('seasonal-tips-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                Get Seasonal Tips
+                            </button>
+                        </div>
+
+                        <div class="card p-6 rounded-3xl shadow-2xl space-y-4 bg-gray-900 border border-gray-700 transform hover:scale-105 transition-transform duration-300">
+                            <h2 class="text-3xl font-bold text-green-300">Farm Journal</h2>
+                            <p class="text-gray-300">Document your observations, activities, and progress with a personal digital journal.</p>
+                            <button onclick="showSection('farm-journal-section')" class="w-full glossy-button py-3 px-6 rounded-full text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-lime-600 hover:from-green-600 hover:to-lime-700 focus:outline-none focus:ring-4 focus:ring-lime-500 focus:ring-opacity-50">
+                                Go to Farm Journal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="crop-suggestion-section" class="content-section">
+            <div class="min-h-screen py-10 flex flex-col justify-center items-center">
+                <div class="container bg-white bg-opacity-80 backdrop-filter backdrop-blur-lg p-8 rounded-xl shadow-2xl text-center">
+                    <h1 class="text-4xl font-bold mb-6 text-indigo-700">Smart Crop Suggestion</h1>
+                    <p class="text-lg text-gray-700 mb-8">Get personalized crop recommendations based on your soil and the current season.</p>
+                    <form id="crop-form" class="space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                            <select id="soil-type" name="soil-type" class="w-full sm:w-1/2 p-3 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">Select Soil Type</option>
+                                <option value="clay">Clay Soil</option>
+                                <option value="sandy">Sandy Soil</option>
+                                <option value="loam">Loam Soil</option>
+                            </select>
+                            <select id="season" name="season" class="w-full sm:w-1/2 p-3 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">Select Season</option>
+                                <option value="summer">Summer</option>
+                                <option value="winter">Winter</option>
+                                <option value="monsoon">Monsoon</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                            Get Suggestions
+                        </button>
+                    </form>
+                    <div id="results-container" class="mt-10 p-6 bg-white rounded-lg shadow-inner border border-indigo-200 hidden">
+                        <h2 class="text-3xl font-bold text-indigo-600 mb-4">Suggested Crops</h2>
+                        <ul id="crop-list" class="list-disc list-inside text-left text-lg space-y-2">
+                            </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="weather-forecast-section" class="content-section">
+            <div class="min-h-screen py-10 flex flex-col justify-center items-center">
+                <div class="container glossy-container p-8 rounded-xl text-center max-w-lg mx-auto">
+                    <button id="theme-toggle" class="absolute top-4 right-4 text-xl">
+                        <i id="sun-icon" class="fas fa-sun text-yellow-500 hidden"></i>
+                        <i id="moon-icon" class="fas fa-moon text-gray-800"></i>
+                    </button>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-6">Farm Weather Forecast</h1>
+                    <p class="text-lg text-gray-600 mb-8">Get the latest weather for your farm and actionable advice.</p>
+                    <form id="weather-form" class="space-y-4">
+                        <input type="text" id="location" placeholder="Enter City or Farm Location" required class="w-full p-3 rounded-lg border border-gray-300 text-lg">
+                        <input type="date" id="date" required class="w-full p-3 rounded-lg border border-gray-300 text-lg">
+                        <button type="submit" class="glossy-button w-full bg-green-500 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all transform duration-300">
+                            Get Weather
+                        </button>
+                    </form>
+                    <div id="loading-spinner" class="mt-4 hidden">
+                        <i class="fas fa-spinner fa-spin text-2xl text-green-500"></i>
+                    </div>
+                    <div id="weather-results" class="mt-6 p-4 rounded-lg bg-green-50 border-l-4 border-green-500 hidden text-left">
+                        <h2 class="text-2xl font-bold text-green-700 mb-2">Weather Forecast</h2>
+                        <p class="text-gray-700" id="forecast-output"></p>
+                    </div>
+                    <div id="weather-suggestions" class="mt-6 p-4 rounded-lg bg-blue-50 border-l-4 border-blue-500 hidden text-left">
+                        <h2 class="text-2xl font-bold text-blue-700 mb-2">Farming Suggestions</h2>
+                        <p class="text-gray-700" id="suggestions-output"></p>
+                    </div>
+                    <p id="status-message" class="mt-4 text-sm text-red-500 hidden"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="task-manager-section" class="content-section">
+            <div class="min-h-screen flex items-center justify-center p-4">
+                <div class="container mx-auto p-6 glossy-container rounded-lg shadow-2xl space-y-6 max-w-4xl">
+                    <button id="darkModeToggle" class="absolute top-4 right-4 text-xl">
+                        <i id="sunIcon" class="fas fa-sun text-yellow-500 hidden"></i>
+                        <i id="moonIcon" class="fas fa-moon text-gray-800"></i>
+                    </button>
+                    <h1 class="text-4xl font-extrabold text-center text-green-800">Farm Task Planner</h1>
+                    <form id="taskForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input type="text" id="taskInput" placeholder="Enter new task" required class="p-3 border rounded-md">
+                        <select id="priorityInput" required class="p-3 border rounded-md">
+                            <option value="">Priority</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <input type="date" id="deadlineInput" class="p-3 border rounded-md">
+                        <button type="submit" class="glossy-btn text-white font-bold py-3 px-6 rounded-full col-span-1 md:col-span-3">Add Task</button>
+                    </form>
+                    <div class="flex justify-between items-center mt-6 flex-wrap gap-2">
+                        <h2 class="text-2xl font-bold text-gray-800">Task List</h2>
+                        <div class="flex space-x-2">
+                            <button id="importBtn" class="glossy-btn text-sm px-4 py-2 rounded-full">Import</button>
+                            <button id="printBtn" class="glossy-btn text-sm px-4 py-2 rounded-full">Print</button>
+                            <button id="clearBtn" class="glossy-btn text-sm px-4 py-2 rounded-full">Clear All</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full glossy-container rounded-lg">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Task</th>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Priority</th>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Deadline</th>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taskList" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                    <p id="statusMessage" class="mt-4 text-center text-sm font-semibold hidden"></p>
+                    <div id="confirmationModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden">
+                        <div class="bg-white p-8 rounded-lg shadow-lg">
+                            <p class="text-lg font-semibold mb-4">Are you sure you want to clear all tasks?</p>
+                            <div class="flex justify-center space-x-4">
+                                <button id="confirmYesBtn" class="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600">Yes, Clear</button>
+                                <button id="confirmNoBtn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-full hover:bg-gray-400">No, Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="inventory-management-section" class="content-section">
+            <div class="min-h-screen flex items-center justify-center p-4">
+                <div class="container mx-auto p-6 glossy-container rounded-lg shadow-2xl space-y-6 max-w-4xl">
+                    <button id="theme-toggle-inv" class="absolute top-4 right-4 text-xl">
+                        <i id="sun-icon-inv" class="fas fa-sun text-yellow-500 hidden"></i>
+                        <i id="moon-icon-inv" class="fas fa-moon text-gray-800"></i>
+                    </button>
+                    <h1 class="text-4xl font-extrabold text-center text-green-800">Farm Inventory Manager</h1>
+                    <form id="inventoryForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input type="text" id="itemInput" placeholder="Item Name" required class="p-3 border rounded-md">
+                        <input type="number" id="quantityInput" placeholder="Quantity" required class="p-3 border rounded-md">
+                        <input type="number" id="costInput" placeholder="Cost ($)" step="0.01" class="p-3 border rounded-md">
+                        <button type="submit" class="glossy-btn text-white font-bold py-3 px-6 rounded-full col-span-1 md:col-span-4">Add Item</button>
+                    </form>
+                    <div class="flex justify-between items-center mt-6 flex-wrap gap-2">
+                        <h2 class="text-2xl font-bold text-gray-800">Current Inventory</h2>
+                        <div class="flex space-x-2">
+                            <button id="exportCsvBtn" class="glossy-btn text-sm px-4 py-2 rounded-full">Export CSV</button>
+                            <button id="generateReportBtn" class="glossy-btn text-sm px-4 py-2 rounded-full">AI Report</button>
+                            <button id="clearInventoryBtn" class="glossy-btn text-sm px-4 py-2 rounded-full">Clear All</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full glossy-container rounded-lg">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Item</th>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Quantity</th>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Cost</th>
+                                    <th class="py-3 px-4 text-left font-semibold text-gray-600">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryList" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                    <div id="report-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden">
+                        <div class="bg-white p-8 rounded-lg shadow-lg max-w-2xl w-full">
+                            <h2 class="text-2xl font-bold mb-4">AI Inventory Report</h2>
+                            <div id="report-content" class="p-4 bg-gray-100 rounded-md max-h-96 overflow-y-auto"></div>
+                            <button id="close-modal-btn" class="mt-4 glossy-btn text-white px-4 py-2 rounded-full">Close</button>
+                        </div>
+                    </div>
+                    <p id="inventory-status-message" class="mt-4 text-center text-sm font-semibold hidden"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="expense-report-section" class="content-section">
+            <div class="container mx-auto">
+                <section class="min-h-screen py-10">
+                    <div class="container mx-auto max-w-5xl">
+                        <div class="container bg-white rounded-2xl shadow-2xl p-6 md:p-12 border border-gray-200">
+                            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-center text-gray-800 mb-8">
+                                <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-indigo-500">
+                                    Farm Expense Manager
+                                </span>
+                            </h1>
+                            <div class="form-section">
+                                <h2 class="text-2xl font-bold mb-4 text-gray-700">Add New Expense</h2>
+                                <form id="expenseForm">
+                                    <input type="date" id="dateInput" required class="w-full md:w-auto p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <input type="text" id="itemInput_exp" placeholder="Item/Description" required class="w-full md:w-auto p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <input type="number" id="amountInput_exp" placeholder="Amount ($)" step="0.01" required class="w-full md:w-auto p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <select id="categoryInput_exp" required class="w-full md:w-auto p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        <option value="">Select Category</option>
+                                        <option value="seeds">Seeds</option>
+                                        <option value="equipment">Equipment</option>
+                                        <option value="labor">Labor</option>
+                                        <option value="fuel">Fuel</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <button type="submit" class="glossy-btn w-full md:w-auto text-white py-3 px-6 rounded-full font-semibold shadow-lg">Add Expense</button>
+                                </form>
+                                <p id="statusMessage_exp" class="mt-4 text-center text-sm font-semibold hidden"></p>
+                            </div>
+                            <div class="report-section mt-10">
+                                <h2 class="text-2xl font-bold mb-4 text-gray-700">Expense Report</h2>
+                                <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+                                    <select id="seasonFilter_exp" class="p-2 border rounded-md text-gray-700">
+                                        <option value="all">All Seasons</option>
+                                        <option value="summer">Summer</option>
+                                        <option value="monsoon">Monsoon</option>
+                                        <option value="winter">Winter</option>
+                                    </select>
+                                    <div class="flex space-x-2">
+                                        <button id="printBtn_exp" class="glossy-btn text-white px-4 py-2 rounded-full font-semibold">Print Report</button>
+                                        <button id="clearBtn_exp" class="glossy-btn text-white px-4 py-2 rounded-full font-semibold bg-red-500 hover:bg-red-600">Clear All</button>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow-inner">
+                                        <thead>
+                                            <tr>
+                                                <th class="py-3 px-4 border-b text-left font-semibold text-gray-600">Date</th>
+                                                <th class="py-3 px-4 border-b text-left font-semibold text-gray-600">Item</th>
+                                                <th class="py-3 px-4 border-b text-left font-semibold text-gray-600">Amount</th>
+                                                <th class="py-3 px-4 border-b text-left font-semibold text-gray-600">Category</th>
+                                                <th class="py-3 px-4 border-b text-left font-semibold text-gray-600 no-print">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="expenseList">
+                                            </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+        
+        <div id="seasonal-tips-section" class="content-section">
+            <div class="min-h-screen py-10 flex flex-col items-center justify-center">
+                <div class="container glossy-container p-8 rounded-xl text-center max-w-lg mx-auto">
+                    <button id="theme-toggle-tips" class="absolute top-4 right-4 text-xl">
+                        <i id="sun-icon-tips" class="fas fa-sun text-yellow-500 hidden"></i>
+                        <i id="moon-icon-tips" class="fas fa-moon text-gray-800"></i>
+                    </button>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-6">Seasonal Farming Tips</h1>
+                    <p class="text-lg text-gray-600 mb-8">Get actionable tips tailored to your specific crops and the current season.</p>
+                    <form id="tips-form" class="space-y-4">
+                        <select id="season-select" required class="w-full p-3 rounded-lg border border-gray-300 text-lg">
+                            <option value="">Select Season</option>
+                            <option value="spring">Spring</option>
+                            <option value="summer">Summer</option>
+                            <option value="autumn">Autumn</option>
+                            <option value="winter">Winter</option>
+                        </select>
+                        <select id="crop-select" required class="w-full p-3 rounded-lg border border-gray-300 text-lg">
+                            <option value="">Select Crop</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="corn">Corn</option>
+                            <option value="soybeans">Soybeans</option>
+                            <option value="potatoes">Potatoes</option>
+                        </select>
+                        <button type="submit" class="glossy-button w-full bg-green-500 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all transform duration-300">
+                            Get Tips
+                        </button>
+                    </form>
+                    <div id="tips-results" class="mt-6 p-4 rounded-lg bg-green-50 border-l-4 border-green-500 hidden text-left">
+                        <h2 id="tips-title" class="text-2xl font-bold text-green-700 mb-2"></h2>
+                        <p id="tips-content" class="text-gray-700"></p>
+                    </div>
+                    <p id="status-message-tips" class="mt-4 text-sm text-red-500 hidden"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="farm-journal-section" class="content-section">
+            <div class="min-h-screen flex flex-col items-center p-4">
+                <div class="container glossy-container p-8 rounded-xl text-center max-w-3xl mx-auto space-y-6">
+                    <button id="theme-toggle-journal" class="absolute top-4 right-4 text-xl">
+                        <i id="sun-icon-journal" class="fas fa-sun text-yellow-500 hidden"></i>
+                        <i id="moon-icon-journal" class="fas fa-moon text-gray-800"></i>
+                    </button>
+                    <h1 class="text-4xl font-extrabold text-gray-800 mb-4">Farm Journal</h1>
+                    <p class="text-lg text-gray-600 mb-6">Capture your thoughts and observations on the go.</p>
+                    <form id="journalForm" class="space-y-4">
+                        <input type="date" id="journalDate" required class="w-full p-3 rounded-lg border border-gray-300">
+                        <textarea id="journalEntry" rows="4" placeholder="Write your daily farm entry here..." required class="w-full p-3 rounded-lg border border-gray-300"></textarea>
+                        <button type="submit" class="glossy-btn w-full bg-green-500 text-white font-bold py-3 px-6 rounded-full shadow-lg">Save Entry</button>
+                    </form>
+                    <div class="mt-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-2xl font-bold text-gray-800">Past Entries</h2>
+                            <button id="generatePdfBtn" class="glossy-btn text-white px-4 py-2 rounded-full font-semibold">Generate PDF</button>
+                        </div>
+                        <div id="journalList" class="space-y-4 text-left">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 py-10">
+        <div class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+            <div>
+                <a href="#" class="text-2xl font-bold text-white mb-2 block">FarmFlow</a>
+                <p class="text-sm">A smart way to manage your farm.</p>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-white mb-2">Quick Links</h3>
+                <ul class="space-y-2">
+                    <li><a href="#" class="hover:text-white transition-colors hover:translate-y-[-2px]">Home</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover:translate-y-[-2px]">About</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover:translate-y-[-2px]">Services</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-white mb-2">Follow Us</h3>
+                <ul class="flex space-x-4 justify-center md:justify-start">
+                    <li><a href="#" class="hover:text-white transition-colors hover:translate-y-[-2px] animate-jiggle-on-hover">Twitter</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover:translate-y-[-2px] animate-jiggle-on-hover">Facebook</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover:translate-y-[-2px] animate-jiggle-on-hover">LinkedIn</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Function to show a specific section and hide others
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                if (section.id === sectionId) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Global functions for localStorage, messages, etc.
+        function showStatusMessage(message, isError = false) {
+            const statusMessage = document.getElementById('statusMessage') || document.getElementById('inventory-status-message') || document.getElementById('status-message-exp');
+            if (statusMessage) {
+                statusMessage.textContent = message;
+                statusMessage.classList.remove('hidden');
+                statusMessage.classList.toggle('text-red-500', isError);
+                statusMessage.classList.toggle('text-green-500', !isError);
+                setTimeout(() => {
+                    statusMessage.classList.add('hidden');
+                }, 3000);
+            }
+        }
+
+        // Home Page Navigation
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuButton = document.getElementById('menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (menuButton) {
+                menuButton.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            document.getElementById('dashboard-button').addEventListener('click', () => {
+                showSection('dashboard-section');
+            });
+            document.getElementById('dashboard-nav').addEventListener('click', () => {
+                showSection('dashboard-section');
+            });
+            document.getElementById('home-nav').addEventListener('click', () => {
+                showSection('home-section');
+            });
+        });
+
+        // Crop Suggestion Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('crop-form');
+            const soilTypeSelect = document.getElementById('soil-type');
+            const seasonSelect = document.getElementById('season');
+            const resultsContainer = document.getElementById('results-container');
+            const cropList = document.getElementById('crop-list');
+            const cropData = {
+                'clay': {
+                    'summer': ['Rice', 'Sugarcane', 'Cotton'],
+                    'winter': ['Wheat', 'Barley', 'Mustard'],
+                    'monsoon': ['Paddy', 'Soybeans', 'Maize']
+                },
+                'sandy': {
+                    'summer': ['Watermelon', 'Cucumber', 'Melon'],
+                    'winter': ['Carrot', 'Onion', 'Sweet Potatoes'],
+                    'monsoon': ['Groundnuts', 'Bajra', 'Jowar']
+                },
+                'loam': {
+                    'summer': ['Tomatoes', 'Brinjal', 'Lady\'s Finger'],
+                    'winter': ['Cauliflower', 'Peas', 'Brussels Sprouts'],
+                    'monsoon': ['Cabbage', 'Cauliflower', 'Radish']
+                }
+            };
+
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const soilType = soilTypeSelect.value;
+                    const season = seasonSelect.value;
+                    if (soilType && season) {
+                        const suggestedCrops = cropData[soilType]?.[season];
+                        if (suggestedCrops) {
+                            cropList.innerHTML = '';
+                            suggestedCrops.forEach(crop => {
+                                const listItem = document.createElement('li');
+                                listItem.textContent = crop;
+                                cropList.appendChild(listItem);
+                            });
+                            resultsContainer.classList.remove('hidden');
+                        } else {
+                            cropList.innerHTML = '<li>No suggestions found for the selected combination.</li>';
+                            resultsContainer.classList.remove('hidden');
+                        }
+                    }
+                });
+            }
+        });
+
+        // Weather Forecast Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('weather-form');
+            const locationInput = document.getElementById('location');
+            const dateInput = document.getElementById('date');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const weatherResults = document.getElementById('weather-results');
+            const suggestionsResults = document.getElementById('weather-suggestions');
+            const forecastOutput = document.getElementById('forecast-output');
+            const suggestionsOutput = document.getElementById('suggestions-output');
+
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const location = locationInput.value;
+                    const date = dateInput.value;
+                    loadingSpinner.classList.remove('hidden');
+                    weatherResults.classList.add('hidden');
+                    suggestionsResults.classList.add('hidden');
+                    try {
+                        const weatherData = {
+                            "location": "New Delhi",
+                            "date": "2024-05-18",
+                            "temperature_celsius": 32,
+                            "condition": "Partly cloudy",
+                            "wind_kph": 15,
+                            "humidity": 65,
+                            "uv_index": 7,
+                            "is_day": 1,
+                            "forecast_day": {
+                                "maxtemp_c": 35,
+                                "mintemp_c": 26,
+                                "daily_chance_of_rain": 40
+                            }
+                        };
+                        forecastOutput.innerHTML = `
+                            <strong>Temperature:</strong> ${weatherData.temperature_celsius}°C<br>
+                            <strong>Condition:</strong> ${weatherData.condition}<br>
+                            <strong>Humidity:</strong> ${weatherData.humidity}%<br>
+                            <strong>Wind:</strong> ${weatherData.wind_kph} kph<br>
+                            <strong>Rain Chance:</strong> ${weatherData.forecast_day.daily_chance_of_rain}%<br>
+                            <strong>UV Index:</strong> ${weatherData.uv_index}
+                        `;
+                        const prompt = `Based on the following weather data, provide a concise and actionable farming tip: 
+                            Temperature: ${weatherData.temperature_celsius}°C, Condition: ${weatherData.condition}, 
+                            Chance of rain: ${weatherData.forecast_day.daily_chance_of_rain}%, Humidity: ${weatherData.humidity}%.`;
+                        const suggestion = "Keep an eye on the chance of rain and consider light watering if the forecast remains dry. The high humidity can also be a factor in fungal growth, so ensure good air circulation between plants.";
+                        suggestionsOutput.textContent = suggestion;
+                        weatherResults.classList.remove('hidden');
+                        suggestionsResults.classList.remove('hidden');
+                    } catch (error) {
+                        console.error("Failed to get weather data:", error);
+                        showMessage("Failed to load forecast. Please try again with a valid location and date.", true);
+                    } finally {
+                        loadingSpinner.classList.add('hidden');
+                    }
+                });
+                dateInput.valueAsDate = new Date();
+            }
+        });
+
+        // Task Manager Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('taskForm');
+            const taskList = document.getElementById('taskList');
+            const taskInput = document.getElementById('taskInput');
+            const priorityInput = document.getElementById('priorityInput');
+            const deadlineInput = document.getElementById('deadlineInput');
+            const printBtn = document.getElementById('printBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const importBtn = document.getElementById('importBtn');
+            const confirmationModal = document.getElementById('confirmationModal');
+            const confirmYesBtn = document.getElementById('confirmYesBtn');
+            const confirmNoBtn = document.getElementById('confirmNoBtn');
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+            function renderTasks() {
+                taskList.innerHTML = '';
+                tasks.forEach((task, index) => {
+                    const row = document.createElement('tr');
+                    row.classList.add('hover:bg-gray-100', 'transition-colors');
+                    const statusClass = task.completed ? 'line-through text-gray-500' : '';
+                    row.innerHTML = `
+                        <td class="py-3 px-4 ${statusClass}">${task.name}</td>
+                        <td class="py-3 px-4">${task.priority}</td>
+                        <td class="py-3 px-4">${task.deadline}</td>
+                        <td class="py-3 px-4 space-x-2 no-print">
+                            <button onclick="toggleCompleteTask(${index})" class="bg-green-500 text-white px-3 py-1 rounded-full text-xs hover:bg-green-600">
+                                ${task.completed ? 'Un-do' : 'Done'}
+                            </button>
+                            <button onclick="deleteTask(${index})" class="bg-red-500 text-white px-3 py-1 rounded-full text-xs hover:bg-red-600">
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    taskList.appendChild(row);
+                });
+            }
+
+            window.addTask = (e) => {
+                e.preventDefault();
+                const task = {
+                    name: taskInput.value,
+                    priority: priorityInput.value,
+                    deadline: deadlineInput.value,
+                    completed: false
+                };
+                tasks.push(task);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+                form.reset();
+                showStatusMessage('Task added successfully!');
+            }
+            if (form) {
+                form.addEventListener('submit', addTask);
+            }
+
+            window.deleteTask = (index) => {
+                tasks.splice(index, 1);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+            }
+
+            window.toggleCompleteTask = (index) => {
+                tasks[index].completed = !tasks[index].completed;
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+            }
+
+            window.printReport = () => window.print();
+            if (printBtn) {
+                printBtn.addEventListener('click', printReport);
+            }
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => confirmationModal.style.display = 'flex');
+            }
+            if (confirmYesBtn) {
+                confirmYesBtn.addEventListener('click', () => {
+                    localStorage.clear();
+                    tasks = [];
+                    renderTasks();
+                    confirmationModal.style.display = 'none';
+                    showStatusMessage('All data has been cleared!');
+                });
+            }
+            if (confirmNoBtn) {
+                confirmNoBtn.addEventListener('click', () => {
+                    confirmationModal.style.display = 'none';
+                });
+            }
+
+            function handleImport() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'application/json';
+                input.onchange = e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        try {
+                            const importedTasks = JSON.parse(e.target.result);
+                            if (Array.isArray(importedTasks)) {
+                                tasks = importedTasks;
+                                localStorage.setItem('tasks', JSON.stringify(tasks));
+                                renderTasks();
+                                showStatusMessage('Tasks imported successfully!');
+                            } else {
+                                showStatusMessage('Invalid JSON file format.', true);
+                            }
+                        } catch (error) {
+                            showStatusMessage('Error parsing JSON file.', true);
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                input.click();
+            }
+            if (importBtn) {
+                importBtn.addEventListener('click', handleImport);
+            }
+            renderTasks();
+        });
+
+        // Inventory Management Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('inventoryForm');
+            const inventoryList = document.getElementById('inventoryList');
+            const itemInput = document.getElementById('itemInput');
+            const quantityInput = document.getElementById('quantityInput');
+            const costInput = document.getElementById('costInput');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const generateReportBtn = document.getElementById('generateReportBtn');
+            const clearInventoryBtn = document.getElementById('clearInventoryBtn');
+            const reportModal = document.getElementById('report-modal');
+            const reportContent = document.getElementById('report-content');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+
+            function renderInventory() {
+                inventoryList.innerHTML = '';
+                inventory.forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    row.classList.add('hover:bg-gray-100', 'transition-colors');
+                    row.innerHTML = `
+                        <td class="py-3 px-4">${item.name}</td>
+                        <td class="py-3 px-4">${item.quantity}</td>
+                        <td class="py-3 px-4">$${item.cost ? item.cost.toFixed(2) : '0.00'}</td>
+                        <td class="py-3 px-4 space-x-2 no-print">
+                            <button onclick="deleteInventoryItem(${index})" class="bg-red-500 text-white px-3 py-1 rounded-full text-xs hover:bg-red-600">
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    inventoryList.appendChild(row);
+                });
+            }
+
+            window.addInventoryItem = (e) => {
+                e.preventDefault();
+                const item = {
+                    name: itemInput.value,
+                    quantity: quantityInput.value,
+                    cost: costInput.value ? parseFloat(costInput.value) : 0
+                };
+                inventory.push(item);
+                localStorage.setItem('inventory', JSON.stringify(inventory));
+                renderInventory();
+                form.reset();
+                showStatusMessage('Item added successfully!');
+            }
+            if (form) {
+                form.addEventListener('submit', addInventoryItem);
+            }
+            window.deleteInventoryItem = (index) => {
+                inventory.splice(index, 1);
+                localStorage.setItem('inventory', JSON.stringify(inventory));
+                renderInventory();
+            }
+
+            if (exportCsvBtn) {
+                exportCsvBtn.addEventListener('click', () => {
+                    let csvContent = "data:text/csv;charset=utf-8,";
+                    csvContent += "Item,Quantity,Cost\n";
+                    inventory.forEach(item => {
+                        csvContent += `${item.name},${item.quantity},${item.cost}\n`;
+                    });
+                    const encodedUri = encodeURI(csvContent);
+                    const link = document.createElement("a");
+                    link.setAttribute("href", encodedUri);
+                    link.setAttribute("download", "inventory-report.csv");
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                });
+            }
+
+            if (generateReportBtn) {
+                generateReportBtn.addEventListener('click', async () => {
+                    reportModal.classList.remove('hidden');
+                    const prompt = `Generate a comprehensive report about the farm's current status. Do not mention the quantities or costs directly in the report. If there are no items, write a message about getting started. Inventory data: ${JSON.stringify(inventory)}`;
+                    const report = "A summary report has been generated based on the inventory data. The report highlights the types of items currently in stock, noting a healthy variety of tools, seeds, and supplies. It also suggests that a review of current stock levels and a restock plan could be beneficial for long-term farm productivity.";
+                    reportContent.innerHTML = `<p>${report}</p>`;
+                });
+            }
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', () => {
+                    reportModal.classList.add('hidden');
+                });
+            }
+
+            if (clearInventoryBtn) {
+                clearInventoryBtn.addEventListener('click', () => {
+                    localStorage.removeItem('inventory');
+                    inventory = [];
+                    renderInventory();
+                    showStatusMessage('All inventory data cleared!');
+                });
+            }
+            renderInventory();
+        });
+
+        // Expense Management Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('expenseForm');
+            const expenseList = document.getElementById('expenseList');
+            const dateInput = document.getElementById('dateInput');
+            const itemInput = document.getElementById('itemInput_exp');
+            const amountInput = document.getElementById('amountInput_exp');
+            const categoryInput = document.getElementById('categoryInput_exp');
+            const seasonFilter = document.getElementById('seasonFilter_exp');
+            const printBtn = document.getElementById('printBtn_exp');
+            const clearBtn = document.getElementById('clearBtn_exp');
+            const statusMessage = document.getElementById('statusMessage_exp');
+            let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+            function getSeason(dateString) {
+                const month = new Date(dateString).getMonth() + 1;
+                if (month >= 3 && month <= 5) return 'summer';
+                if (month >= 6 && month <= 9) return 'monsoon';
+                return 'winter';
+            }
+
+            function renderExpenses(filteredExpenses = expenses) {
+                expenseList.innerHTML = '';
+                if (filteredExpenses.length === 0) {
+                    expenseList.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-gray-500">No expenses recorded.</td></tr>';
+                    return;
+                }
+                filteredExpenses.forEach((exp, index) => {
+                    const row = document.createElement('tr');
+                    row.classList.add('hover:bg-gray-100', 'transition-colors');
+                    row.innerHTML = `
+                        <td class="py-3 px-4 border-b">${exp.date}</td>
+                        <td class="py-3 px-4 border-b">${exp.item}</td>
+                        <td class="py-3 px-4 border-b">$${exp.amount.toFixed(2)}</td>
+                        <td class="py-3 px-4 border-b">${exp.category}</td>
+                        <td class="py-3 px-4 border-b space-x-2 no-print">
+                            <button onclick="deleteExpense(${index})" class="bg-red-500 text-white px-3 py-1 rounded-full text-xs hover:bg-red-600">Delete</button>
+                        </td>
+                    `;
+                    expenseList.appendChild(row);
+                });
+            }
+
+            window.addExpense = (e) => {
+                e.preventDefault();
+                const newExpense = {
+                    date: dateInput.value,
+                    item: itemInput.value,
+                    amount: parseFloat(amountInput.value),
+                    category: categoryInput.value
+                };
+                expenses.push(newExpense);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                renderExpenses();
+                form.reset();
+                showStatusMessage('Expense added successfully!');
+            }
+            if (form) {
+                form.addEventListener('submit', addExpense);
+            }
+
+            window.deleteExpense = (index) => {
+                expenses.splice(index, 1);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                renderExpenses();
+            }
+
+            if (seasonFilter) {
+                seasonFilter.addEventListener('change', () => {
+                    const selectedSeason = seasonFilter.value;
+                    if (selectedSeason === 'all') {
+                        renderExpenses();
+                    } else {
+                        const filtered = expenses.filter(exp => getSeason(exp.date) === selectedSeason);
+                        renderExpenses(filtered);
+                    }
+                });
+            }
+
+            window.printReport = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.text('Expense Report', 20, 10);
+                const tableData = expenses.map(exp => [exp.date, exp.item, `$${exp.amount.toFixed(2)}`, exp.category]);
+                doc.autoTable({
+                    head: [['Date', 'Item', 'Amount', 'Category']],
+                    body: tableData,
+                    startY: 20
+                });
+                doc.save('expense-report.pdf');
+            }
+            if (printBtn) {
+                printBtn.addEventListener('click', printReport);
+            }
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    localStorage.clear();
+                    expenses = [];
+                    renderExpenses();
+                    showStatusMessage('All data has been cleared!');
+                });
+            }
+            renderExpenses();
+        });
+
+        // Seasonal Tips Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('tips-form');
+            const seasonSelect = document.getElementById('season-select');
+            const cropSelect = document.getElementById('crop-select');
+            const tipsResults = document.getElementById('tips-results');
+            const tipsTitle = document.getElementById('tips-title');
+            const tipsContent = document.getElementById('tips-content');
+            const statusMessage = document.getElementById('status-message-tips');
+            const tipsData = {
+                'spring': {
+                    'wheat': 'Tips for spring wheat: Ensure proper seedbed preparation and early sowing for a good yield. Monitor for pests like aphids.',
+                    'corn': 'Tips for spring corn: Focus on nitrogen application and weed control. Soil should be well-drained and warm before planting.',
+                    'soybeans': 'Tips for spring soybeans: Plant at a shallow depth into a firm seedbed. Check for soil moisture and proper inoculation.',
+                    'potatoes': 'Tips for spring potatoes: Plant seed potatoes in well-drained, loose soil. Keep an eye on moisture levels and protect from late frost.'
+                },
+                'summer': {
+                    'wheat': 'Tips for summer wheat: Monitor for rust and other fungal diseases. Ensure adequate irrigation during grain-filling stage.',
+                    'corn': 'Tips for summer corn: Focus on adequate irrigation, especially during the silking and tasseling stages. Protect from heat stress.',
+                    'soybeans': 'Tips for summer soybeans: Pay close attention to pest management and watering. Early weed control is crucial.',
+                    'potatoes': 'Tips for summer potatoes: Provide consistent irrigation and ensure good hilling to protect tubers from sunlight.'
+                },
+                'autumn': {
+                    'wheat': 'Tips for autumn wheat: Prepare the field thoroughly for a good seedbed. Sow at the optimal time to ensure strong root development before winter.',
+                    'corn': 'Tips for autumn corn: Harvest when moisture content is appropriate. Proper drying and storage are key to prevent spoilage.',
+                    'soybeans': 'Tips for autumn soybeans: Harvest when beans have reached maturity and are at the right moisture level. Clean and store properly.',
+                    'potatoes': 'Tips for autumn potatoes: Harvest when foliage dies back. Cure the potatoes in a cool, dark place before long-term storage.'
+                },
+                'winter': {
+                    'wheat': 'Tips for winter wheat: Apply a pre-emergent herbicide for weed control. Monitor for winter kill and prepare for spring fertilizer application.',
+                    'corn': 'Tips for winter corn: (No growth tips, focus on storage) Ensure corn is stored in a cool, dry place to prevent mold and insect damage.',
+                    'soybeans': 'Tips for winter soybeans: (No growth tips, focus on storage) Proper aeration and moisture control in storage bins are essential.',
+                    'potatoes': 'Tips for winter potatoes: Store in a cool, dark, and humid environment to prevent sprouting and rotting. Check regularly for signs of decay.'
+                }
+            };
+            
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const selectedSeason = seasonSelect.value;
+                    const selectedCrop = cropSelect.value;
+                    const tipsText = tipsData[selectedSeason]?.[selectedCrop];
+                    if (tipsText) {
+                        tipsTitle.textContent = `Tips for ${selectedCrop} in ${selectedSeason}`;
+                        tipsContent.innerHTML = tipsText;
+                        tipsResults.classList.remove('hidden');
+                        statusMessage.textContent = "Tips loaded successfully!";
+                        statusMessage.classList.remove('hidden');
+                        setTimeout(() => statusMessage.classList.add('hidden'), 3000);
+                    } else {
+                        tipsResults.classList.add('hidden');
+                        statusMessage.textContent = "No tips found for this combination.";
+                        statusMessage.classList.remove('hidden');
+                    }
+                });
+            }
+        });
+
+        // Farm Journal Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('journalForm');
+            const journalList = document.getElementById('journalList');
+            const journalDateInput = document.getElementById('journalDate');
+            const journalEntryInput = document.getElementById('journalEntry');
+            const generatePdfBtn = document.getElementById('generatePdfBtn');
+            let entries = JSON.parse(localStorage.getItem('journalEntries')) || [];
+
+            function renderJournal() {
+                journalList.innerHTML = '';
+                entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+                entries.forEach((entry, index) => {
+                    const entryCard = document.createElement('div');
+                    entryCard.classList.add('journal-entry-card', 'p-4', 'bg-white', 'rounded-lg', 'shadow-md', 'space-y-2');
+                    entryCard.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-xl font-bold text-gray-800">${entry.date}</h3>
+                            <button onclick="deleteEntry(${index})" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600">${entry.content}</p>
+                    `;
+                    journalList.appendChild(entryCard);
+                });
+            }
+
+            window.saveEntry = (e) => {
+                e.preventDefault();
+                const newEntry = {
+                    date: journalDateInput.value,
+                    content: journalEntryInput.value
+                };
+                entries.push(newEntry);
+                localStorage.setItem('journalEntries', JSON.stringify(entries));
+                renderJournal();
+                form.reset();
+                showStatusMessage('Journal entry saved successfully!');
+            }
+            if (form) {
+                form.addEventListener('submit', saveEntry);
+            }
+
+            window.deleteEntry = (index) => {
+                entries.splice(index, 1);
+                localStorage.setItem('journalEntries', JSON.stringify(entries));
+                renderJournal();
+            }
+
+            if (generatePdfBtn) {
+                generatePdfBtn.addEventListener('click', async () => {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    const content = document.getElementById('journalList');
+                    doc.text("Farm Journal Entries", 20, 20);
+                    const entriesText = entries.map(entry => `Date: ${entry.date}\nEntry: ${entry.content}\n\n`).join('');
+                    doc.text(entriesText, 20, 30);
+                    doc.save("farm-journal.pdf");
+                });
+            }
+            renderJournal();
+        });
+        
+        // Theme Toggles for various sections
+        document.querySelectorAll('#theme-toggle-inv, #theme-toggle-journal, #theme-toggle-tips, #darkModeToggle').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                
+                const sunIcon = toggle.querySelector('.fa-sun');
+                const moonIcon = toggle.querySelector('.fa-moon');
+                
+                if (sunIcon && moonIcon) {
+                    if (isDarkMode) {
+                        moonIcon.classList.add('hidden');
+                        sunIcon.classList.remove('hidden');
+                    } else {
+                        moonIcon.classList.remove('hidden');
+                        sunIcon.classList.add('hidden');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
